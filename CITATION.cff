@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software in your research, please cite this work."
+title: "Modeling the Roles of Attention and Saccadic Suppression in Transsaccadic Spatial Updating"
+type: software
+authors:
+  - family-names: Wan
+    given-names: Feng
+  - family-names: Zhang
+    given-names: Mingsha
+  - family-names: Qian
+    given-names: Ning
+repository-code: "https://github.com/fwan-code/modeling_attention_suppression"
+license: MIT
+keywords:
+  - transsaccadic spatial updating
+  - attention
+  - saccadic suppression
+  - continuous attractor neural networks
+  - recurrent neural networks
+  - computational neuroscience
