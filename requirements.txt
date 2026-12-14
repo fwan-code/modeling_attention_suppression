@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+pandas
+torch>=2.0
+easydict
+Pillow
