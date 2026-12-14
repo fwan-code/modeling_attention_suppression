@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Editor and operating system
+.DS_Store
+.vscode/
+.idea/
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+
+# Generated simulation and training outputs
+/results/
+/runs/
+/figures/
+/checkpoints/
+cpkt_*/
+img_*/
+*.pt
+*.pth
+*.t
+*.npy
+*.npz
+
+# Logs
+*.log
