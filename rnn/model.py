@@ -1,23 +1,11 @@
-"""Derived from Model Training Code.ipynb, cells 4 and 6; numerical model preserved from source notebook."""
-
-import matplotlib.pyplot as plt
-import matplotlib
-import numpy as np
-import pdb
-import torch
-from torch.utils.data import Dataset,DataLoader
-from torch.utils.data.sampler import SubsetRandomSampler
-import torch.nn as nn
-import torch.optim as optim
-import sys
-from scipy import signal,special
-from scipy.stats import gamma
+"""Stimulus generation and continuous-time RNN for unique-trial training."""
 import math
-import random
-import pandas as pd
-
-torch.backends.cudnn.deterministic = True
-torch.backends.cudnn.benchmark = False
+import numpy as np
+import torch
+from torch import nn
+from torch.utils.data import Dataset
+from scipy import signal, special
+from scipy.stats import gamma
 
 class gaussian_bump(object):
     """
@@ -363,9 +351,9 @@ class gaussian_bump(object):
         # get and concate cd signal
         cd = self._getcd() # get the cd signal
         if self.input_pattern == 0: # memory guided
-            inputSti = torch.stack((input_m,input_m),axis=0)
+            inputSti = input_m.unsqueeze(0)
         if self.input_pattern == 1: # visually guided
-            inputSti = torch.stack((input_nm,input_nm),axis=0)
+            inputSti = input_nm.unsqueeze(0)
         if self.input_pattern == 2: # combined
             inputSti = torch.stack((input_m,input_nm),axis=0)
 
@@ -397,7 +385,7 @@ class predicStim(Dataset):
     ):
         self.Ncut = Ncut
         self.Ntot = Ntot
-        self.Ntask = 2
+        self.Ntask = 2 if input_pattern == 2 else 1
         self.Ndirec = 2
         self.visualRange = visualRange
         self.sacon = sacon
@@ -450,6 +438,7 @@ class predicStim(Dataset):
     def __len__(self):
         return self.Ncut * self.Ndirec * self.Ntask
 
+"""Defining a recurrent neural network"""
 
 class RNNNet(nn.Module):
     """Continuous-time RNN.
