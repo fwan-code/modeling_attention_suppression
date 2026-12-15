@@ -416,9 +416,9 @@ class gaussian_bump(object):
         # get and concate cd signal
         cd = self._getcd() # get the cd signal
         if self.input_pattern == 0: # memory guided
-            inputSti = torch.stack((input_m,input_m),axis=0)
+            inputSti = input_m.unsqueeze(0)
         if self.input_pattern == 1: # visually guided
-            inputSti = torch.stack((input_nm,input_nm),axis=0)
+            inputSti = input_nm.unsqueeze(0)
         if self.input_pattern == 2: # combined
             inputSti = torch.stack((input_m,input_nm),axis=0)
 
@@ -433,7 +433,7 @@ class predicStim(Dataset):
 
         self.Ncut = Ncut
         self.Ntot = Ntot
-        self.Ntask = 2
+        self.Ntask = 2 if input_pattern == 2 else 1
         self.Ndirec = 2
         self.visualRange = visualRange
         self.sacon = sacon
@@ -757,7 +757,7 @@ def make_dataset(input_pattern=1, startpos=None):
 
 def get_trial(dataset, task=0, direction=0, position=8):
     npos = len(dataset.startpos)
-    idx = np.ravel_multi_index((task, direction, position), (2, 2, npos))
+    idx = np.ravel_multi_index((task, direction, position), (dataset.Ntask, dataset.Ndirec, npos))
     vis_input, target, att_pos = dataset[idx]
     vis_input = vis_input.float().to(device).unsqueeze(1)
     target = target.float().to(device)
