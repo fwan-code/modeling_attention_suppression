@@ -220,7 +220,7 @@ class gaussian_bump(object):
 
       """
       # Intialize the cd matrix (NumOfTasks,NumOfDirections,N,Time,3)
-      cd = torch.zeros(self.Ntask,self.Ndirec,self.N,self.tot_len,2)# torch.zeros(self.Ntask,self.Ndirec,self.N,self.tot_len,2)
+      cd = torch.zeros(self.Ntask, self.Ndirec, len(self.startpos), self.tot_len, 2)
 
       # set correct cd during saccade
       for t in range(self.sacon,self.sacend):
@@ -932,13 +932,13 @@ EPOCHS = [120, 240, 480, 880]
 RESULTS_ROOT = Path(os.environ.get("RESULTS_ROOT", "results")).expanduser().resolve()
 MODEL_CONFIG = {
     "suppression": {"enabled": True, "folder": RESULTS_ROOT / "cpkt_suppression_pers",
-                    "pattern": "rnn-{epoch:04d}.pt", "paths": None, "epoch_offset": 1000},
+                    "input_pattern": 1, "paths": None},
     "attention_transient": {"enabled": True, "folder": RESULTS_ROOT / "cpkt_attention_trans",
-                            "pattern": "rnn-{epoch:04d}.pt", "paths": None, "epoch_offset": 0},
+                            "input_pattern": 0, "paths": None},
     "full": {"enabled": True, "folder": RESULTS_ROOT / "cpkt_full",
-             "pattern": "rnn-{epoch:04d}.pt", "paths": None, "epoch_offset": 2000},
+             "input_pattern": 2, "paths": None},
 }
-# epoch_offset maps selected epochs to saved checkpoint numbers.
+# Checkpoint names concatenate the training input mode and zero-based epoch.
 # Example override (provide every selected epoch):
 # MODEL_CONFIG["full"]["paths"] = {120: "/path/rnn-2120.pt", ...}
 TRIAL_TASK, TRIAL_DIRECTION, TRIAL_POSITION = 0, 0, 8
@@ -969,13 +969,13 @@ def resolve_all_checkpoints():
             continue
         resolved[family] = []
         for epoch in sorted(EPOCHS):
-            checkpoint_epoch = epoch + config.get("epoch_offset", 0)
+            checkpoint_epoch = epoch
             if config["paths"] is not None:
                 if epoch not in config["paths"]:
                     raise ValueError(f"{family}: no explicit path for epoch {epoch}.")
                 path = Path(config["paths"][epoch])
             else:
-                path = Path(config["folder"]).expanduser() / config["pattern"].format(epoch=checkpoint_epoch)
+                path = Path(config["folder"]).expanduser() / f"rnn-{config['input_pattern']}{checkpoint_epoch}.pt"
             path = path.expanduser().resolve()
             if not path.is_file():
                 missing.append(f"{family}, epoch {epoch}: {path}")
