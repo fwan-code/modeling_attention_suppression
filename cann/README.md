@@ -21,5 +21,3 @@ MPLBACKEND=Agg python -m cann.plot
 The script is designed to save cann_activity.png, cann_connectivity.png and cann_composite.png under figures/. Set FIGURES_ROOT to override the output directory.
 
 The CANN uses hand-specified connectivity rather than trained checkpoints. The simulation settings are in plot.py. The model equations have not been intentionally changed during extraction, but numerical equivalence and execution of the refactored plotting script still require validation.
-
-See [reproduction notes](../docs/reproduction.md) for provenance and release checks.
