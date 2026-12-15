@@ -56,10 +56,6 @@ python -m rnn.epoch_manipulations
 
 Use --figure 2, 3, 4, 5 or 6 to select an individual figure. FIGURES_ROOT defaults to figures/. See [reproduction notes](docs/reproduction.md) for required checkpoints and histories.
 
-## Reproducibility status
-
-The scripts are extracted from the original research notebooks. End-to-end numerical equivalence has not yet been verified. Historical checkpoints are not bundled. The corrected training implementation is in rnn/model.py and rnn/train.py; historical plotting scripts retain their original checkpoint conventions. See the release checklist before using this repository as a definitive reproduction package.
-
 ## Citation and license
 
 See [CITATION.cff](CITATION.cff) for software citation and [LICENSE](LICENSE) for the MIT license. Paper DOI is pending.
