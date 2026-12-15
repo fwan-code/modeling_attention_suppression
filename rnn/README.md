@@ -11,6 +11,7 @@ Continuous-time recurrent neural networks for transsaccadic spatial updating in 
 | evaluation.py | Inference model, checkpoint loading, stimulus selection, attention fading and analysis helpers. |
 | plot_figures.py | Manuscript RNN figure generation using historical checkpoints. |
 | half_grid_test.py | Novel-position MSE evaluation across saved training epochs. |
+| epoch_manipulations.py | Attention and suppression manipulations across training epochs. |
 | __init__.py | Python package marker. |
 
 The training and inference model definitions are kept separate to preserve original notebook behavior. The half-grid evaluator also retains its original model definition.
@@ -45,4 +46,4 @@ python -m rnn.half_grid_test
 python -m rnn.epoch_manipulations
 ```
 
-FIGURES_ROOT defaults to figures/. Figure generation requires the original checkpoints and histories listed in [reproduction notes](../docs/reproduction.md). The half-grid evaluation uses 49 novel positions and two directions: 98 unique trials in transient-only or persistent-only conditions and 196 in mixed conditions. It reports full-window and post-delay MSE.
+FIGURES_ROOT defaults to figures/. Figure generation requires the original checkpoints and histories in the six `cpkt_<condition>` folders listed above, under `RESULTS_ROOT`. Figures 2–5 use epoch 880 checkpoints; Figures 4 and 6 also require MSE and suppression histories as applicable. The epoch manipulation analysis uses epochs 120, 240, 480 and 880 by default; half-grid testing discovers available checkpoints in the enabled condition folders. Historical and new history formats are supported as described above. The half-grid evaluation uses 49 novel positions and two directions: 98 unique trials in transient-only or persistent-only conditions and 196 in mixed conditions. It reports full-window and post-delay MSE.
