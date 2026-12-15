@@ -34,13 +34,13 @@ The CANN does not require trained weights.
 
 ## RNN training
 
-After restoring/verifying the training model module, the intended command is:
+To train the corrected unique-trial RNN:
 
 ```bash
-MPLBACKEND=Agg python -m rnn.train --condition full --epochs 2000 --seed 0
+MPLBACKEND=Agg python -m rnn.train --input-pattern 2 --attention --suppression --epochs 900 --seed 10 --split-seed 10
 ```
 
-See [RNN documentation](rnn/README.md) for the proposed condition presets and output paths. Newly trained models are not substitutes for historical checkpoints when reproducing reported results.
+See [RNN documentation](rnn/README.md) for the condition flags, unique-trial splits and output paths. Newly trained models are not substitutes for historical checkpoints when reproducing reported results.
 
 ## RNN figure reproduction and evaluation
 
@@ -51,14 +51,15 @@ export RESULTS_ROOT=/path/to/historical/results
 export MPLBACKEND=Agg
 python -m rnn.plot_figures --figure all
 python -m rnn.half_grid_test
+python -m rnn.epoch_manipulations
 ```
 
 Use --figure 2, 3, 4, 5 or 6 to select an individual figure. FIGURES_ROOT defaults to figures/. See [reproduction notes](docs/reproduction.md) for required checkpoints and histories.
 
 ## Reproducibility status
 
-The scripts are extracted from the original research notebooks. End-to-end numerical equivalence has not yet been verified. Historical checkpoints are not bundled. The documentation audit could not retrieve rnn/training_model.py or rnn/epoch_manipulations.py; the optional CANN panel assembly script was also unavailable. See the release checklist before using this repository as a definitive reproduction package.
+The scripts are extracted from the original research notebooks. End-to-end numerical equivalence has not yet been verified. Historical checkpoints are not bundled. The corrected training implementation is in rnn/model.py and rnn/train.py; historical plotting scripts retain their original checkpoint conventions. See the release checklist before using this repository as a definitive reproduction package.
 
 ## Citation and license
 
-Citation metadata and software licensing will be finalized with the authors before public release. No publication DOI or software license is asserted at this stage.
+See [CITATION.cff](CITATION.cff) for software citation and [LICENSE](LICENSE) for the MIT license. Paper DOI is pending.
