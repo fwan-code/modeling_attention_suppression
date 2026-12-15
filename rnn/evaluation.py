@@ -217,7 +217,7 @@ class gaussian_bump(object):
 
       """
       # Intialize the cd matrix (NumOfTasks,NumOfDirections,N,Time,3)
-      cd = torch.zeros(self.Ntask,self.Ndirec,self.N,self.tot_len,2)# torch.zeros(self.Ntask,self.Ndirec,self.N,self.tot_len,2)
+      cd = torch.zeros(self.Ntask, self.Ndirec, len(self.startpos), self.tot_len, 2)
 
       # set correct cd during saccade
       for t in range(self.sacon,self.sacend):
