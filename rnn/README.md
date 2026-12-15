@@ -32,7 +32,7 @@ MPLBACKEND=Agg python -m rnn.train --input-pattern 2 --attention --suppression -
 | baseline_mix | Mixed | Off | Off |
 | full | Mixed | On | On |
 
-The table describes experimental conditions; select input pattern 0 (transient), 1 (persistent), or 2 (mixed), and toggle --attention/--no-attention and --suppression/--no-suppression. Other options: --epochs, --seed, --split-seed, --batch-size, --eval-interval, --output-root. Defaults are 900 epochs, seeds 10, batch size 64, evaluation interval 40 and output root results/. Each run has a timestamped directory with config.json, split.json, checkpoints/, figures/, mse_history.csv and k_history.csv.
+The table describes experimental conditions; select input pattern 0 (transient), 1 (persistent), or 2 (mixed), and toggle --attention/--no-attention and --suppression/--no-suppression. Other options: --epochs, --seed, --split-seed, --batch-size, --eval-interval, --output-root. Defaults are 900 epochs, seeds 10, batch size 64, evaluation interval 40 and output root results/. Runs use historical cpkt_<condition>/ and img_<condition>/ folders directly under --output-root. Checkpoints are named rnn-<input_pattern><zero-based epoch>.pt (e.g. rnn-2880.pt for mixed epoch 880). The checkpoint folder contains config.json, split.json, mse_history.csv (epoch, train_mse, validation_mse, k) and k_history.csv (epoch, k). Existing output folders are never overwritten; choose a new --output-root for independent runs. Training loss and training MSE exclude the first 50 ms; validation MSE uses the full trial. History epoch indices are zero-based, as in the historical notebooks. Readers also accept historical test_mse and NumPy histories.
 
 ## Figure generation
 
@@ -45,4 +45,4 @@ python -m rnn.half_grid_test
 python -m rnn.epoch_manipulations
 ```
 
-FIGURES_ROOT defaults to figures/. Figure generation requires the original checkpoints and histories listed in [reproduction notes](../docs/reproduction.md). The half-grid evaluation uses 49 novel positions, two directions and two task slots (196 trials); the two task slots are duplicates in single-paradigm conditions. It reports full-window and post-delay MSE.
+FIGURES_ROOT defaults to figures/. Figure generation requires the original checkpoints and histories listed in [reproduction notes](../docs/reproduction.md). The half-grid evaluation uses 49 novel positions and two directions: 98 unique trials in transient-only or persistent-only conditions and 196 in mixed conditions. It reports full-window and post-delay MSE.
