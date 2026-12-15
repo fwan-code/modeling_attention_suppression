@@ -4,7 +4,6 @@ import argparse
 import json
 import math
 import random
-from datetime import datetime
 import numpy as np
 import torch
 from torch import nn
@@ -54,8 +53,8 @@ def make_split(input_pattern, split_seed):
     return train.tolist(), val.tolist(), presentations.tolist()
 
 
-def evaluate(model, loader, device):
-    # Both training and validation metrics exclude the initial 50 ms.
+def evaluate(model, loader, device, start_ms=0):
+    # Historical validation uses the full trial; training excludes the first 50 ms.
     model.eval()
     squared_error, count = 0.0, 0
     with torch.no_grad():
@@ -63,7 +62,7 @@ def evaluate(model, loader, device):
             stim = stim.transpose(0, 1).to(device)
             target = target.transpose(0, 1).float().to(device)
             output, _ = model(stim, att.transpose(0, 1).numpy())
-            error = (output[50:] - target[50:]).square()
+            error = (output[start_ms:] - target[start_ms:]).square()
             squared_error += error.sum().item()
             count += error.numel()
     return squared_error / count
@@ -81,13 +80,26 @@ def train_model(config):
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(cfg['seed'])
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
-    condition = ['transient', 'persistent', 'mixed'][cfg['input_pattern']]
-    name = f"{condition}_attention{int(cfg['attention'])}_suppression{int(cfg['suppression'])}"
-    run = Path(cfg['output_root']).expanduser() / name / (
-        datetime.now().strftime('%Y%m%d_%H%M%S_%f') + f"_seed{cfg['seed']}")
-    checkpoints, figures = run / 'checkpoints', run / 'figures'
+    pattern = cfg['input_pattern']
+    flags = (pattern, bool(cfg['attention']), bool(cfg['suppression']))
+    names = {
+        (0, False, False): 'baseline_trans',
+        (0, True, False): 'attention_trans',
+        (1, False, False): 'baseline_pers',
+        (1, False, True): 'suppression_pers',
+        (2, False, False): 'baseline_mix',
+        (2, True, True): 'full',
+    }
+    mode = ['trans', 'pers', 'mix'][pattern]
+    name = names.get(flags, f"{mode}_attention{int(flags[1])}_suppression{int(flags[2])}")
+    root = Path(cfg['output_root']).expanduser()
+    run = checkpoints = root / f'cpkt_{name}'
+    figures = root / f'img_{name}'
+    # Never overwrite historical or previous runs. Use another --output-root.
+    if any(p.exists() for p in (checkpoints, figures)):
+        raise FileExistsError(f"Output already exists: {checkpoints} or {figures}; choose another --output-root.")
     checkpoints.mkdir(parents=True, exist_ok=False)
-    figures.mkdir()
+    figures.mkdir(parents=True, exist_ok=False)
     dataset = predicStim(50, 100, 100, 160,
                         input_pattern=cfg['input_pattern'], sigma=5,
                         stiDelay=50, gammaInput=False, cd_step=False,
@@ -101,7 +113,8 @@ def train_model(config):
     validation = DataLoader(Subset(dataset, val_ids), batch_size=cfg['batch_size'])
     cfg.update(device=str(device), unique_training_trials=len(train_ids),
                unique_validation_trials=len(val_ids), presentations_per_epoch=len(presentation_ids),
-               metric_start_ms=50)
+               training_metric_start_ms=50, validation_metric_start_ms=0,
+               checkpoint_epoch_index='zero-based', history_epoch_index='zero-based')
     (run / 'config.json').write_text(json.dumps(cfg, indent=2))
     (run / 'split.json').write_text(json.dumps(dict(
         train_indices=train_ids, validation_indices=val_ids,
@@ -123,13 +136,13 @@ def train_model(config):
             loss = nn.functional.mse_loss(output[50:], target[50:])
             loss.backward()
             optimizer.step()
-            k_history.append((epoch + 1, model.k.item()))
+            k_history.append((epoch, model.k.item()))
         if epoch % cfg['eval_interval'] == 0 or epoch == cfg['epochs'] - 1:
-            train_mse = evaluate(model, train_eval, device)
-            val_mse = evaluate(model, validation, device)
-            history.append((epoch + 1, train_mse, val_mse, model.k.item()))
+            train_mse = evaluate(model, train_eval, device, start_ms=50)
+            val_mse = evaluate(model, validation, device, start_ms=0)
+            history.append((epoch, train_mse, val_mse, model.k.item()))
             # Plain state_dict for compatibility with existing model-loading code.
-            torch.save(model.state_dict(), checkpoints / f'rnn-{epoch:04d}.pt')
+            torch.save(model.state_dict(), checkpoints / f'rnn-{pattern}{epoch}.pt')
             np.savetxt(run / 'mse_history.csv', history, delimiter=',',
                        header='epoch,train_mse,validation_mse,k', comments='')
             np.savetxt(run / 'k_history.csv', k_history, delimiter=',',
@@ -139,9 +152,9 @@ def train_model(config):
     torch.save(model.state_dict(), checkpoints / 'final.pt')
     values = np.asarray(history)
     fig, ax = plt.subplots()
-    ax.plot(values[:, 0], values[:, 1], label='Training')
-    ax.plot(values[:, 0], values[:, 2], label='Validation')
-    ax.set(xlabel='Completed epochs', ylabel='MSE (50 ms onward)', yscale='log')
+    ax.plot(values[:, 0], values[:, 1], label='Training (t ≥ 50 ms)')
+    ax.plot(values[:, 0], values[:, 2], label='Validation (full trial)')
+    ax.set(xlabel='Epoch', ylabel='MSE', yscale='log')
     ax.legend()
     fig.tight_layout()
     fig.savefig(figures / 'mse.png', dpi=180)
@@ -149,7 +162,7 @@ def train_model(config):
     fig, ax = plt.subplots()
     kh = np.asarray(k_history)
     ax.plot(kh[:, 0], kh[:, 1])
-    ax.set(xlabel='Completed epochs', ylabel='Suppression parameter k')
+    ax.set(xlabel='Epoch', ylabel='Suppression parameter k')
     fig.tight_layout()
     fig.savefig(figures / 'k.png', dpi=180)
     plt.close(fig)
