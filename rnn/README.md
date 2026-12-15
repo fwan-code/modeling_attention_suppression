@@ -46,7 +46,3 @@ python -m rnn.epoch_manipulations
 ```
 
 FIGURES_ROOT defaults to figures/. Figure generation requires the original checkpoints and histories listed in [reproduction notes](../docs/reproduction.md). The half-grid evaluation uses 49 novel positions, two directions and two task slots (196 trials); the two task slots are duplicates in single-paradigm conditions. It reports full-window and post-delay MSE.
-
-## Current status
-
-The scripts are publication-preparation extracts, not a validated release. The corrected training code uses 100 unique trials for single conditions and 200 for mixed; 10 of 100 position-direction pairs are held out, with both mixed-condition trials assigned to the same split. This gives 90/10 or 180/20 training/validation trials, with each training trial presented once per epoch. Both logged MSE metrics exclude the initial 50 ms. New checkpoints use zero-based rnn-{epoch:04d}.pt filenames, while history epochs count completed epochs. Historical figure scripts retain their old checkpoint and history conventions; new runs are not drop-in replacements. Original weights are not bundled. No claim of numerical equivalence or successful end-to-end execution is made.
