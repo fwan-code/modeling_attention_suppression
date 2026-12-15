@@ -451,9 +451,9 @@ class gaussian_bump(object):
         # get and concate cd signal
         cd = self._getcd() # get the cd signal
         if self.input_pattern == 0: # memory guided
-            inputSti = torch.stack((input_m,input_m),axis=0)
+            inputSti = input_m.unsqueeze(0)
         if self.input_pattern == 1: # visually guided
-            inputSti = torch.stack((input_nm,input_nm),axis=0)
+            inputSti = input_nm.unsqueeze(0)
         if self.input_pattern == 2: # combined
             inputSti = torch.stack((input_m,input_nm),axis=0)
 
@@ -468,7 +468,7 @@ class predicStim(Dataset):
 
         self.Ncut = Ncut
         self.Ntot = Ntot
-        self.Ntask = 2
+        self.Ntask = 2 if input_pattern == 2 else 1
         self.Ndirec = 2
         self.visualRange = visualRange
         self.sacon = sacon
@@ -779,7 +779,7 @@ assert not np.isin(TEST_POSITIONS, np.arange(25, 75)).any()
 loaders = {}
 for pattern in sorted({r['pattern'] for r in ACTIVE_RUNS}):
     dataset = make_dataset(input_pattern=pattern, startpos=TEST_POSITIONS)
-    assert len(dataset) == 196
+    assert len(dataset) == (196 if pattern == 2 else 98)
     x, y, _ = dataset[0]
     assert x.shape == (345, 102) and y.shape == (345, 100)
     assert torch.isfinite(x).all() and torch.isfinite(y).all()
@@ -898,7 +898,7 @@ for row, pattern in enumerate(patterns):
             history_path = RESULTS_ROOT / run['folder'] / 'mse_history.csv'
             if SHOW_LOGGED_HISTORY and history_path.is_file():
                 history = pd.read_csv(history_path)
-                column = 'test_mse' if col == 0 else 'train_mse'
+                column = ('validation_mse' if 'validation_mse' in history.columns else 'test_mse') if col == 0 else 'train_mse'
                 if {'epoch', column}.issubset(history.columns):
                     history = history.sort_values('epoch')
                     ax.plot(history['epoch'], history[column],
