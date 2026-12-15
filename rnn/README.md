@@ -6,7 +6,7 @@ Continuous-time recurrent neural networks for transsaccadic spatial updating in 
 
 | File | Description |
 | --- | --- |
-| training_model.py | Intended source module for the original training RNN and stimulus-generation classes. |
+| model.py | Intended source module for the original training RNN and stimulus-generation classes. |
 | train.py | Training entry point; controls conditions, optimization, checkpoint and history output. |
 | evaluation.py | Inference model, checkpoint loading, stimulus selection, attention fading and analysis helpers. |
 | plot_figures.py | Manuscript RNN figure generation using historical checkpoints. |
