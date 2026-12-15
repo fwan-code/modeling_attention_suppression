@@ -731,8 +731,8 @@ def plot_figure4(
     # ============================================================
     axC = fig.add_subplot(outer[1, 0])
 
-    df_sup = pd.read_csv(os.path.join(folder_sup, "mse_history.csv"))
-    df_no_sup = pd.read_csv(os.path.join(folder_no_sup, "mse_history.csv"))
+    df_sup = read_mse_history(folder_sup)
+    df_no_sup = read_mse_history(folder_no_sup)
 
     for df, ls in zip([df_sup, df_no_sup], ["-", "--"]):
         axC.plot(
@@ -741,7 +741,7 @@ def plot_figure4(
             linewidth=1.3, marker="o", markersize=3
         )
         axC.plot(
-            df["epoch"], df["test_mse"],
+            df["epoch"], df["validation_mse"],
             color="tab:red", linestyle=ls,
             linewidth=1.3, marker="o", markersize=3
         )
@@ -758,7 +758,7 @@ def plot_figure4(
                label="Train"),
         Line2D([0], [0], color="tab:red", linestyle="-",
                linewidth=1.3, marker="o", markersize=3,
-               label="Test")
+               label="Validation")
     ]
 
     axC.legend(
@@ -785,8 +785,7 @@ def plot_figure4(
     # ============================================================
     axD = fig.add_subplot(outer[1, 1])
 
-    k = np.load(os.path.join(folder_sup, "k_history.npy"))
-    epoch = np.load(os.path.join(folder_sup, "epoch_history.npy"))
+    epoch, k = read_suppression_history(folder_sup)
 
     axD.plot(
         epoch, k,
@@ -1178,13 +1177,7 @@ def plot_figure6(folder_full, folder_baseline, save=None):
 
     axA = fig.add_subplot(gs[0, 0])
 
-    k = np.load(
-        os.path.join(folder_full, "k_history.npy")
-    )
-
-    epoch = np.load(
-        os.path.join(folder_full, "epoch_history.npy")
-    )
+    epoch, k = read_suppression_history(folder_full)
 
     axA.plot(
         epoch,
@@ -1234,13 +1227,9 @@ def plot_figure6(folder_full, folder_baseline, save=None):
 
     axB = fig.add_subplot(gs[0, 1])
 
-    df_full = pd.read_csv(
-        os.path.join(folder_full, "mse_history.csv")
-    )
+    df_full = read_mse_history(folder_full)
 
-    df_baseline = pd.read_csv(
-        os.path.join(folder_baseline, "mse_history.csv")
-    )
+    df_baseline = read_mse_history(folder_baseline)
 
     for df, ls in zip(
         [df_full, df_baseline],
@@ -1259,7 +1248,7 @@ def plot_figure6(folder_full, folder_baseline, save=None):
 
         axB.plot(
             df["epoch"],
-            df["test_mse"],
+            df["validation_mse"],
             color="tab:red",
             linestyle=ls,
             linewidth=1.2,
@@ -1387,7 +1376,7 @@ def figure_3():
     att_model = load_model(
         checkpoint_attention,
         use_att=True,
-        use_sup=True,
+        use_sup=False,
         W_att=0.8,
         sigma_att=15
     )
@@ -1554,6 +1543,8 @@ def figure_5():
     plt.show()
 
 def figure_6():
+    folder_full = str(RESULTS_ROOT / "cpkt_full")
+    folder_baseline = str(RESULTS_ROOT / "cpkt_baseline_mix")
     fig6 = plot_figure6(
         folder_full, folder_baseline,
         save=str(FIGURES_ROOT / "figure6.png")
