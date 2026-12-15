@@ -413,9 +413,9 @@ class gaussian_bump(object):
         # get and concate cd signal
         cd = self._getcd() # get the cd signal
         if self.input_pattern == 0: # memory guided
-            inputSti = torch.stack((input_m,input_m),axis=0)
+            inputSti = input_m.unsqueeze(0)
         if self.input_pattern == 1: # visually guided
-            inputSti = torch.stack((input_nm,input_nm),axis=0)
+            inputSti = input_nm.unsqueeze(0)
         if self.input_pattern == 2: # combined
             inputSti = torch.stack((input_m,input_nm),axis=0)
 
@@ -430,7 +430,7 @@ class predicStim(Dataset):
 
         self.Ncut = Ncut
         self.Ntot = Ntot
-        self.Ntask = 2
+        self.Ntask = 2 if input_pattern == 2 else 1
         self.Ndirec = 2
         self.visualRange = visualRange
         self.sacon = sacon
@@ -757,7 +757,7 @@ def make_dataset(input_pattern=1, startpos=None):
 
 def get_trial(dataset, task=0, direction=1, position=8):
     npos = len(dataset.startpos)
-    idx = np.ravel_multi_index((task, direction, position), (2, 2, npos))
+    idx = np.ravel_multi_index((task, direction, position), (dataset.Ntask, dataset.Ndirec, npos))
     vis_input, target, att_pos = dataset[idx]
     vis_input = vis_input.float().to(device).unsqueeze(1)
     target = target.float().to(device)
@@ -1018,16 +1018,34 @@ def plot_cd_signal(vis_input, save=None):
     save_figure(fig, save)
     return fig, ax
 
+def read_mse_history(folder):
+    """Read new validation_mse or historical test_mse without changing values."""
+    df = pd.read_csv(os.path.join(folder, "mse_history.csv"))
+    if "validation_mse" not in df.columns and "test_mse" in df.columns:
+        df = df.rename(columns={"test_mse": "validation_mse"})
+    return df
+
+
+def read_suppression_history(folder):
+    """Return epoch and k from the CSV, or from historical NumPy arrays."""
+    csv_path = os.path.join(folder, "k_history.csv")
+    if os.path.isfile(csv_path):
+        df = pd.read_csv(csv_path)
+        return df["epoch"].to_numpy(), df["k"].to_numpy()
+    return (np.load(os.path.join(folder, "epoch_history.npy")),
+            np.load(os.path.join(folder, "k_history.npy")))
+
+
 def plot_mse_history(folder1, folder2, labels=("Model 1", "Model 2"), save=None):
-    df1 = pd.read_csv(os.path.join(folder1, "mse_history.csv"))
-    df2 = pd.read_csv(os.path.join(folder2, "mse_history.csv"))
+    df1 = read_mse_history(folder1)
+    df2 = read_mse_history(folder2)
 
     fig, ax = plt.subplots(figsize=FIG_SINGLE)
 
     for df, ls in zip([df1, df2], ["-", "--"]):
         ax.plot(df["epoch"], df["train_mse"], color="tab:blue", linestyle=ls,
                 linewidth=1.3, marker="o", markersize=3)
-        ax.plot(df["epoch"], df["test_mse"], color="tab:red", linestyle=ls,
+        ax.plot(df["epoch"], df["validation_mse"], color="tab:red", linestyle=ls,
                 linewidth=1.3, marker="o", markersize=3)
 
     handles = [
@@ -1038,7 +1056,7 @@ def plot_mse_history(folder1, folder2, labels=("Model 1", "Model 2"), save=None)
         Line2D([0], [0], color="tab:blue", linestyle="-", linewidth=1.3,
                marker="o", markersize=3, label="Train"),
         Line2D([0], [0], color="tab:red", linestyle="-", linewidth=1.3,
-               marker="o", markersize=3, label="Test")
+               marker="o", markersize=3, label="Validation")
     ]
 
     ax.legend(
@@ -1070,8 +1088,7 @@ def plot_suppression_history(folders, labels=None, linestyles=None, save=None):
     fig, ax = plt.subplots(figsize=FIG_SINGLE)
 
     for folder, label, ls in zip(folders, labels, linestyles):
-        k = np.load(os.path.join(folder, "k_history.npy"))
-        epoch = np.load(os.path.join(folder, "epoch_history.npy"))
+        epoch, k = read_suppression_history(folder)
 
         ax.plot(
             epoch, k,
