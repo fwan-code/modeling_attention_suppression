@@ -10,7 +10,6 @@ Research code for a handwired continuous attractor neural network (CANN) and tra
 | --- | --- |
 | [cann/](cann/README.md) | Handwired CANN model, simulation and plotting |
 | [rnn/](rnn/README.md) | RNN training, inference, figure generation and half-grid evaluation |
-| [docs/](docs/README.md) | Reproduction instructions, checkpoint mapping and release checklist |
 
 ## Installation
 
@@ -54,7 +53,7 @@ python -m rnn.half_grid_test
 python -m rnn.epoch_manipulations
 ```
 
-Use --figure 2, 3, 4, 5 or 6 to select an individual figure. FIGURES_ROOT defaults to figures/. See [reproduction notes](docs/reproduction.md) for required checkpoints and histories.
+Use --figure 2, 3, 4, 5 or 6 to select an individual figure. FIGURES_ROOT defaults to figures/. See the [RNN README](rnn/README.md) for required checkpoints and histories.
 
 ## Citation and license
 
