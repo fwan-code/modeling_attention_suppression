@@ -12,7 +12,7 @@ This folder contains the proof-of-principle model for transsaccadic spatial upda
 | model.py | Original | CANN1D: symmetric and CD-dependent asymmetric recurrent connectivity, external visual input, attention, saccadic suppression and temporal integration. |
 | plot.py | Original | Original simulation parameters and routines for the activity, connectivity and composite plots. |
 | model_attention.py | Attention | CANN1D from model.py plus dynamic, RNN-style attention. With default settings it reproduces model.py exactly. |
-| plot_attention.py | Attention | Simulations and figures for the scaled-down networks with and without attention. |
+| plot_attention.py | Attention | Simulations and figures for the reduced-weight networks with and without attention. |
 | \_\_init\_\_.py | | Python package marker. |
 
 ## Run
@@ -40,12 +40,12 @@ The network dynamics are
     tau * du/dt = -u + J(t) r + suppress(t) I(t),    r = max(u, 0)
     J(t) = Jsym - CD(t) * Jasy
 
-where Jsym is a Mexican-hat profile that holds the activity bump in place, and Jasy is its spatial derivative, which shifts the bump while the corollary discharge (CD) is on. plot.py compares the original network with one whose Jsym is scaled by 0.7, where the bump is not sustained.
+where Jsym is a Mexican-hat profile that holds the activity bump in place, and Jasy is its spatial derivative, which shifts the bump while the corollary discharge (CD) is on. plot.py compares the original network with one whose Jsym is reduced to 0.7 of its strength, where the bump is not sustained.
 
 The model equations have not been intentionally changed during extraction. Known limitations of the original code:
 
 - Its attention option (attAmp > 0) uses fixed attentional loci, is switched off around the saccade, and refers to an undefined variable sacAmp, so it fails if enabled. The figures use attAmp = 0.
-- The "With Attention" and "Without Attention" titles in cann_activity.png actually show the original and scaled-down networks, both without attention. cann_composite.png labels them correctly.
+- The "With Attention" and "Without Attention" titles in cann_activity.png actually show the original and reduced-weight networks, both without attention. cann_composite.png labels them correctly.
 
 ## Attention version (model_attention.py, plot_attention.py)
 
@@ -66,15 +66,15 @@ attScope sets which recurrent pathway receives the gain:
 
 With attMode = "fixed" (default), the class is numerically identical to model.py. sacAmp is read from args (default 25 deg), so the fixed-locus mode no longer fails.
 
-### Main figure: scale both (cann_attention_composite.png)
+### Main figure: both reduced (cann_attention_composite.png)
 
-The scaled-down network multiplies both Jsym and Jasy by 0.7. Attention uses attScope = "full" with A = 0.43.
+The reduced network multiplies both Jsym and Jasy by 0.7. Attention uses attScope = "full" with A = 0.43.
 
 | Network | Shift (deg) | Peak at 150 ms | Peak at end |
 | --- | --- | --- | --- |
 | Original | 25.2 | 0.766 | 0.688 |
-| Scaled down | 17.2 | 0.220 | 0.029 |
-| Scaled down + attention | 24.1 | 0.746 | 0.667 |
+| Reduced | 17.2 | 0.220 | 0.029 |
+| Reduced + attention | 24.1 | 0.746 | 0.667 |
 
 Without attention the bump fades and shifts too little. With attention it is sustained and the shift nearly matches the original.
 
@@ -85,15 +85,23 @@ As in plot.py, only Jsym is multiplied by 0.7. Attention uses attScope = "sym" w
 | Network | Shift (deg) | Peak at 150 ms | Peak at end |
 | --- | --- | --- | --- |
 | Original | 25.2 | 0.766 | 0.688 |
-| Scaled down | 28.6 | 0.213 | 0.022 |
-| Scaled down + attention | 24.5 | 0.765 | 0.686 |
+| Reduced | 28.6 | 0.213 | 0.022 |
+| Reduced + attention | 24.5 | 0.765 | 0.686 |
 
-In this version, attention with attScope = "full" sustains the bump but overshoots the shift (about 39 deg at sigma = 15), because the gain also amplifies the unscaled Jasy.
+In this version, attention with attScope = "full" sustains the bump but overshoots the shift (about 39 deg at sigma = 15), because the gain also amplifies the unreduced Jasy.
+
+### Figure layout
+
+Both attention figures share the same layout:
+
+- Panel A shows the connection profiles of the center unit: Jsym in red, Jasy in blue, original weights dashed and reduced weights solid. In the supplementary figure Jasy is not reduced, so its dashed and solid curves overlap.
+- Panel B shows activity over time (rows) and retinotopic position (columns). The first map is the visual input. The other three are each labeled "Actual output" at the top, with the network underneath: original weights, reduced weights, and reduced weights with attention.
+- The white dashed lines mark saccade onset and offset.
 
 ### Notes
 
 - Shift is the center-of-mass displacement of the bump from 50 ms before to 100 ms after saccade onset, as in plot.py.
-- The attention amplitude A was chosen so the scaled + attention bump decays at the same rate as the original: the ratio of peak activity at the end of the trial to peak activity at 150 ms was matched by bisection.
+- The attention amplitude A was chosen so the reduced + attention bump decays at the same rate as the original: the ratio of peak activity at the end of the trial to peak activity at 150 ms was matched by bisection.
 - Above threshold the network is linear, so a fixed gain makes the bump either decay or grow. A changes bump strength sharply (about +/-10% in A moves the final peak from 0.49 to 0.92 in the main version) but the shift only slightly (under 1.5 deg).
-- A is close to 1/0.7 - 1 = 0.43. Because the 15 deg attention field is wide compared with the bump, attention near the bump largely cancels the 0.7 scaling. Wider attention fields bring the shift even closer to the original (within 0.3 deg at sigma = 30 deg).
+- A is close to 1/0.7 - 1 = 0.43. Because the 15 deg attention field is wide compared with the bump, attention near the bump largely cancels the 0.7 reduction. Wider attention fields bring the shift even closer to the original (within 0.3 deg at sigma = 30 deg).
 - The corollary discharge is a Gaussian with a 60 ms width, much longer than the 50 ms saccade. The bump starts moving about 100 ms before saccade onset and is still drifting slightly at the end of the trial, so the measured shift depends on the measurement window.
