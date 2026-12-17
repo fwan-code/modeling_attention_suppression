@@ -216,9 +216,9 @@ if __name__ == "__main__":
     # Spatial range shown, matching the trained RNN
     pos_mask = (cann_original.xs >= -50) & (cann_original.xs <= 50)
     titles = ["Input",
-              "Actual output\nOriginal",
-              "Actual output\nReduced",
-              "Actual output\nReduced + Att"]
+              "Actual output\nOrig. weights",
+              "Actual output\nRed. weights",
+              "Actual output\nRed. weights + Att"]
 
     for out_name, reduced, reduced_att, legend in [
         ("cann_attention_composite.png", cann_reduced, cann_reduced_att, "Reduced"),

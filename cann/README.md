@@ -95,7 +95,7 @@ In this version, attention with attScope = "full" sustains the bump but overshoo
 Both attention figures share the same layout:
 
 - Panel A shows the connection profiles of the center unit: Jsym in red, Jasy in blue, original weights dashed and reduced weights solid. In the supplementary figure Jasy is not reduced, so its dashed and solid curves overlap.
-- Panel B shows activity over time (rows) and retinotopic position (columns). The first map is the visual input. The other three have "Actual output" as the first title line and the network below it ("Original", "Reduced", or "Reduced + Att", where Original and Reduced refer to the weights and Att = attention).
+- Panel B shows activity over time (rows) and retinotopic position (columns). The first map is the visual input. The other three have "Actual output" as the first title line and the network below it ("Orig. weights", "Red. weights", or "Red. weights + Att", where Orig. = original, Red. = reduced and Att = attention).
 - The white dashed lines mark saccade onset and offset.
 - Font sizes are set so that, at the manuscript's print width (Figure 2), text matches the printed size of the RNN figures.
 
