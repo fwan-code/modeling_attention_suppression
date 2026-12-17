@@ -521,10 +521,11 @@ def plot_figure4(
     # Fading attention annotation
     # =========================
 
+    # Text sits below the saccade-offset line, clear of the activity bump
     axB.annotate(
         "Attention begins\nto fade",
-        xy=(30, fade_time_rel),
-        xytext=(40, 20),
+        xy=(32, fade_time_rel),
+        xytext=(47, fade_time_rel + 42),
         arrowprops=dict(
             arrowstyle="->",
             color="white",
