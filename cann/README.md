@@ -12,7 +12,9 @@ This folder contains the proof-of-principle model for transsaccadic spatial upda
 | model.py | Original | CANN1D: symmetric and CD-dependent asymmetric recurrent connectivity, external visual input, attention, saccadic suppression and temporal integration. |
 | plot.py | Original | Original simulation parameters and routines for the activity, connectivity and composite plots. |
 | model_attention.py | Attention | CANN1D from model.py plus dynamic, RNN-style attention. With default settings it reproduces model.py exactly. |
-| plot_attention.py | Attention | Simulations and figures for the reduced-weight networks with and without attention. |
+| plot_attention.py | Attention | Simulations and figures for the reduced-weight networks with and without attention (manuscript Figure 2). |
+| plot_figure1.py | Attention | Manuscript Figure 1: schematic, original connection profiles (Figure 2A without the reduced curves) and CD time course. |
+| assets/figure1A_schematic.png | | Circuit schematic used as Figure 1A. |
 | \_\_init\_\_.py | | Python package marker. |
 
 ## Run
@@ -21,7 +23,8 @@ From the repository root, install dependencies using the root README, then run:
 
 ```bash
 MPLBACKEND=Agg python -m cann.plot            # original figures
-MPLBACKEND=Agg python -m cann.plot_attention  # attention figures
+MPLBACKEND=Agg python -m cann.plot_attention  # attention figures (manuscript Figure 2)
+MPLBACKEND=Agg python -m cann.plot_figure1    # manuscript Figure 1
 ```
 
 Figures are saved under figures/. Set FIGURES_ROOT to override the output directory. The two scripts write different file names and do not overwrite each other.
@@ -29,7 +32,8 @@ Figures are saved under figures/. Set FIGURES_ROOT to override the output direct
 | Script | Output |
 | --- | --- |
 | plot.py | cann_activity.png, cann_connectivity.png, cann_composite.png |
-| plot_attention.py | cann_attention_composite.png (main), cann_attention_composite_sym.png (supplementary) |
+| plot_attention.py | cann_attention_composite.png (main, manuscript Figure 2), cann_attention_composite_sym.png (supplementary) |
+| plot_figure1.py | figure1.png |
 
 The CANN uses hand-specified connectivity rather than trained checkpoints. The simulation settings are in each plotting script.
 
@@ -98,6 +102,10 @@ Both attention figures share the same layout:
 - Panel B shows activity over time (rows) and retinotopic position (columns). The first map is the visual input. The other three have "Actual output" as the first title line and the network below it ("Orig. weights", "Red. weights", or "Red. weights + Att", where Orig. = original, Red. = reduced and Att = attention).
 - The white dashed lines mark saccade onset and offset.
 - Font sizes are set so that, at the manuscript's print width (Figure 2), text matches the printed size of the RNN figures.
+
+### Figure 1
+
+plot_figure1.py builds manuscript Figure 1. Panel B is Figure 2A with the reduced curves removed: the same model run (run_cann in plot_attention.py), colors, line width (original weights dashed), axis range and y-ticks, so the original connection profiles look identical in both figures. Panel C is the CD time course of the same model. Panel A is a static image of the circuit schematic.
 
 ### Notes
 
