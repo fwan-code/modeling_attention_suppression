@@ -95,8 +95,8 @@ def plot_figure3(
     ]
 
     labels = [
-        "Trained with attention",
-        "Trained without attention"
+        "Trained with Att",
+        "Trained without Att"
     ]
 
     linestyles = ["-", "--"]
