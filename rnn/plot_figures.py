@@ -41,8 +41,8 @@ def plot_figure3(
     titles = [
         "Input",
         "Desired output",
-        "Attention ON",
-        "Attention OFF"
+        "Att ON",
+        "Att OFF"
     ]
 
     vmin, vmax = _activity_limits(maps, ACTIVITY_CLIM)
@@ -642,7 +642,7 @@ def plot_figure5(
 
     # Chosen so that, at the manuscript's print width, text matches the
     # printed size of Figure 4 (ticks ~6 pt, labels and titles ~7 pt).
-    TITLE_SIZE = 19
+    TITLE_SIZE = 17
     LABEL_SIZE = 19
     TICK_SIZE = 17
     PANEL_SIZE = 27
@@ -675,7 +675,7 @@ def plot_figure5(
         width_ratios=[1, 1, 1, 1, 0.065],
         height_ratios=[1, 1],
         wspace=0.36,
-        hspace=0.5
+        hspace=0.36
     )
 
     # Right side: Panel B, connection profiles
@@ -698,19 +698,20 @@ def plot_figure5(
         to_map(out_sup_off)
     ]
 
-    # Two-line titles so they fit over the maps at the enlarged font size
+    # Abbreviated so each title fits on one line (Att = attention,
+    # Sup = suppression)
     top_titles = [
         "Input",
-        "Desired\noutput",
-        "Attention\nON",
-        "Attention\nOFF"
+        "Desired output",
+        "Att ON",
+        "Att OFF"
     ]
 
     bottom_titles = [
         "Input",
-        "Desired\noutput",
-        "Suppression\nON",
-        "Suppression\nOFF"
+        "Desired output",
+        "Sup ON",
+        "Sup OFF"
     ]
 
     # Shared activity scale across all eight heatmaps
@@ -792,7 +793,7 @@ def plot_figure5(
     # Panel label A
 
     axesA[0][0].text(
-        -0.62, 1.3, "A",
+        -0.62, 1.2, "A",
         transform=axesA[0][0].transAxes,
         fontsize=PANEL_SIZE,
         fontweight="bold",

@@ -218,7 +218,7 @@ if __name__ == "__main__":
     titles = ["Input",
               "Actual output\nOriginal weights",
               "Actual output\nReduced weights",
-              "Actual output\nReduced weights\nwith attention"]
+              "Actual output\nReduced + Att"]
 
     for out_name, reduced, reduced_att, legend in [
         ("cann_attention_composite.png", cann_reduced, cann_reduced_att, "Reduced"),
