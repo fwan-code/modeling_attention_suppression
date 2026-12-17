@@ -8,7 +8,7 @@ Research code for a handwired continuous attractor neural network (CANN) and tra
 
 | Directory | Contents |
 | --- | --- |
-| [cann/](cann/README.md) | Handwired CANN model, simulation and plotting |
+| [cann/](cann/README.md) | Handwired CANN model, simulation and plotting (original and attention versions) |
 | [rnn/](rnn/README.md) | RNN training, inference, figure generation and half-grid evaluation |
 
 ## Installation
@@ -26,10 +26,11 @@ Dependency versions are provisional until the reproduction environment is valida
 ## Handwired CANN
 
 ```bash
-MPLBACKEND=Agg python -m cann.plot
+MPLBACKEND=Agg python -m cann.plot            # original notebook figures
+MPLBACKEND=Agg python -m cann.plot_attention  # scaled-down networks with RNN-style attention
 ```
 
-The CANN does not require trained weights.
+The CANN does not require trained weights. cann/model.py and cann/plot.py are the original notebook versions; cann/model_attention.py and cann/plot_attention.py add attention centered on the activity bump, as in the RNN. See the [CANN README](cann/README.md) for the differences.
 
 ## RNN training
 

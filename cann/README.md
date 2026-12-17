@@ -1,23 +1,99 @@
 # Handwired continuous attractor neural network (CANN)
 
-This folder contains the proof-of-principle model for transsaccadic spatial updating, extracted from the original misloc_trans notebook.
+This folder contains the proof-of-principle model for transsaccadic spatial updating. It has two versions side by side:
+
+- **Original**: the model and figures extracted from the misloc_trans notebook, kept unchanged.
+- **Attention**: a copy of the model with an RNN-style attention mechanism added, and new figures showing that attention can rescue a weakened network.
 
 ## Files
 
-| File | Description |
-| --- | --- |
-| model.py | CANN1D: symmetric and CD-dependent asymmetric recurrent connectivity, external visual input, attention, saccadic suppression and temporal integration. |
-| plot.py | Original simulation parameters and routines for generating activity and connectivity plots. |
-| __init__.py | Python package marker. |
+| File | Version | Description |
+| --- | --- | --- |
+| model.py | Original | CANN1D: symmetric and CD-dependent asymmetric recurrent connectivity, external visual input, attention, saccadic suppression and temporal integration. |
+| plot.py | Original | Original simulation parameters and routines for the activity, connectivity and composite plots. |
+| model_attention.py | Attention | CANN1D from model.py plus dynamic, RNN-style attention. With default settings it reproduces model.py exactly. |
+| plot_attention.py | Attention | Simulations and figures for the scaled-down networks with and without attention. |
+| \_\_init\_\_.py | | Python package marker. |
 
 ## Run
 
 From the repository root, install dependencies using the root README, then run:
 
 ```bash
-MPLBACKEND=Agg python -m cann.plot
+MPLBACKEND=Agg python -m cann.plot            # original figures
+MPLBACKEND=Agg python -m cann.plot_attention  # attention figures
 ```
 
-The script is designed to save cann_activity.png, cann_connectivity.png and cann_composite.png under figures/. Set FIGURES_ROOT to override the output directory.
+Figures are saved under figures/. Set FIGURES_ROOT to override the output directory. The two scripts write different file names and do not overwrite each other.
 
-The CANN uses hand-specified connectivity rather than trained checkpoints. The simulation settings are in plot.py. The model equations have not been intentionally changed during extraction, but numerical equivalence and execution of the refactored plotting script still require validation.
+| Script | Output |
+| --- | --- |
+| plot.py | cann_activity.png, cann_connectivity.png, cann_composite.png |
+| plot_attention.py | cann_attention_composite.png (main), cann_attention_composite_sym.png (supplementary) |
+
+The CANN uses hand-specified connectivity rather than trained checkpoints. The simulation settings are in each plotting script.
+
+## Original version (model.py, plot.py)
+
+The network dynamics are
+
+    tau * du/dt = -u + J(t) r + suppress(t) I(t),    r = max(u, 0)
+    J(t) = Jsym - CD(t) * Jasy
+
+where Jsym is a Mexican-hat profile that holds the activity bump in place, and Jasy is its spatial derivative, which shifts the bump while the corollary discharge (CD) is on. plot.py compares the original network with one whose Jsym is scaled by 0.7, where the bump is not sustained.
+
+The model equations have not been intentionally changed during extraction. Known limitations of the original code:
+
+- Its attention option (attAmp > 0) uses fixed attentional loci, is switched off around the saccade, and refers to an undefined variable sacAmp, so it fails if enabled. The figures use attAmp = 0.
+- The "With Attention" and "Without Attention" titles in cann_activity.png actually show the original and scaled-down networks, both without attention. cann_composite.png labels them correctly.
+
+## Attention version (model_attention.py, plot_attention.py)
+
+### Attention mechanism
+
+model_attention.py adds attMode = "dynamic", which mirrors the attention in RNNNet (rnn/model.py). At every time step:
+
+1. The attention center is the most active unit of the previous step: c = argmax r(t-1).
+2. A Gaussian gain is built around it: g(x) = A * exp(-(x - c)^2 / (2 * sigma^2)), with sigma = 15 deg as in the trained RNN.
+3. The gain scales the activity entering the recurrence: (1 + g) * r. The stored rate r and the visual input are not scaled.
+
+attScope sets which recurrent pathway receives the gain:
+
+| attScope | Recurrent input | Meaning |
+| --- | --- | --- |
+| "full" | J(t) [(1 + g) r] | Direct analogue of RNNNet: attention scales all recurrent input. |
+| "sym" | Jsym [(1 + g) r] - CD(t) Jasy r | Attention strengthens only the connections that hold the bump; the CD-driven shift is not amplified. |
+
+With attMode = "fixed" (default), the class is numerically identical to model.py. sacAmp is read from args (default 25 deg), so the fixed-locus mode no longer fails.
+
+### Main figure: scale both (cann_attention_composite.png)
+
+The scaled-down network multiplies both Jsym and Jasy by 0.7. Attention uses attScope = "full" with A = 0.43.
+
+| Network | Shift (deg) | Peak at 150 ms | Peak at end |
+| --- | --- | --- | --- |
+| Original | 25.2 | 0.766 | 0.688 |
+| Scaled down | 17.2 | 0.220 | 0.029 |
+| Scaled down + attention | 24.1 | 0.746 | 0.667 |
+
+Without attention the bump fades and shifts too little. With attention it is sustained and the shift nearly matches the original.
+
+### Supplementary figure: symmetric only (cann_attention_composite_sym.png)
+
+As in plot.py, only Jsym is multiplied by 0.7. Attention uses attScope = "sym" with A = 0.44.
+
+| Network | Shift (deg) | Peak at 150 ms | Peak at end |
+| --- | --- | --- | --- |
+| Original | 25.2 | 0.766 | 0.688 |
+| Scaled down | 28.6 | 0.213 | 0.022 |
+| Scaled down + attention | 24.5 | 0.765 | 0.686 |
+
+In this version, attention with attScope = "full" sustains the bump but overshoots the shift (about 39 deg at sigma = 15), because the gain also amplifies the unscaled Jasy.
+
+### Notes
+
+- Shift is the center-of-mass displacement of the bump from 50 ms before to 100 ms after saccade onset, as in plot.py.
+- The attention amplitude A was chosen so the scaled + attention bump decays at the same rate as the original: the ratio of peak activity at the end of the trial to peak activity at 150 ms was matched by bisection.
+- Above threshold the network is linear, so a fixed gain makes the bump either decay or grow. A changes bump strength sharply (about +/-10% in A moves the final peak from 0.49 to 0.92 in the main version) but the shift only slightly (under 1.5 deg).
+- A is close to 1/0.7 - 1 = 0.43. Because the 15 deg attention field is wide compared with the bump, attention near the bump largely cancels the 0.7 scaling. Wider attention fields bring the shift even closer to the original (within 0.3 deg at sigma = 30 deg).
+- The corollary discharge is a Gaussian with a 60 ms width, much longer than the 50 ms saccade. The bump starts moving about 100 ms before saccade onset and is still drifting slightly at the end of the trial, so the measured shift depends on the measurement window.
