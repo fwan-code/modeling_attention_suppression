@@ -3,8 +3,8 @@
     A: circuit schematic (static image, cann/assets/figure1A_schematic.png)
     B: connection profiles of the center unit for the ORIGINAL weights only.
        This is Figure 2A (cann/plot_attention.py) with the reduced curves
-       removed, so the original-weight curves have the same values and style
-       (dashed) in both figures.
+       removed, so the original-weight curves have the same values, colors
+       and line width in both figures (drawn solid here).
     C: CD time course, Gaussian centered at the saccade midpoint.
 
 Run from the repository root:
@@ -27,9 +27,9 @@ SCHEMATIC = Path(__file__).resolve().parent / "assets" / "figure1A_schematic.png
 # Panels B and C use the plot-area shape of Figure 2A (4.66 x 3.66 in)
 BOX_ASPECT = 3.66 / 4.66
 
-# Same line style as Figure 2A (original weights: dashed)
+# Same line width as Figure 2A; solid lines (only one set of weights shown)
 LINEWIDTH = 1.3
-ORIGINAL_STYLE = "--"
+ORIGINAL_STYLE = "-"
 
 # Font sizes chosen so that, at the manuscript's print width (full text
 # width), text matches the printed size of the other figures (~6-7 pt).

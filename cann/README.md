@@ -105,7 +105,7 @@ Both attention figures share the same layout:
 
 ### Figure 1
 
-plot_figure1.py builds manuscript Figure 1. Panel B is Figure 2A with the reduced curves removed: the same model run (run_cann in plot_attention.py), colors, line width (original weights dashed), axis range and y-ticks, so the original connection profiles look identical in both figures. Panel C is the CD time course of the same model. Panel A is a static image of the circuit schematic.
+plot_figure1.py builds manuscript Figure 1. Panel B is Figure 2A with the reduced curves removed: the same model run (run_cann in plot_attention.py), colors, line width, axis range and y-ticks, so the original connection profiles match between the two figures; they are drawn solid here because only one set of weights is shown. Panel C is the CD time course of the same model. Panel A is a static image of the circuit schematic.
 
 ### Notes
 
