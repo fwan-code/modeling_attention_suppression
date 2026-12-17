@@ -99,12 +99,12 @@ def report(name, cann):
           f"peak t=150 ms {cann.snapshots[150].max():.3f}  end {cann.snapshots[-1].max():.3f}")
 
 
-def plot_cann_figure(cann_original, cann_reduced, maps, titles, bottom_labels, legend_reduced):
+def plot_cann_figure(cann_original, cann_reduced, maps, titles, legend_reduced):
     """Panel A: connection profiles. Panel B: activity maps (time x position)."""
     cmap = "viridis"
     linewidth = 1.3
 
-    fig = plt.figure(figsize=(15, 4.5), constrained_layout=True)
+    fig = plt.figure(figsize=(16, 4.5), constrained_layout=True)
     outer = fig.add_gridspec(1, 2, width_ratios=[1, 2], wspace=0.18)
 
     # A. Connection profiles of the center unit
@@ -131,7 +131,7 @@ def plot_cann_figure(cann_original, cann_reduced, maps, titles, bottom_labels, l
     axA.text(-0.15, 1.08, "A", transform=axA.transAxes, fontsize=16, fontweight="bold", va="top")
 
     # B. Activity maps
-    gsB = outer[0, 1].subgridspec(1, len(maps), wspace=0.06)
+    gsB = outer[0, 1].subgridspec(1, len(maps), wspace=0.15)
     vmax = max(np.nanmax(m) for m in maps)
 
     rel_ticks = np.array([-150, -100, -50, 0, 50, 100, 150])
@@ -140,19 +140,17 @@ def plot_cann_figure(cann_original, cann_reduced, maps, titles, bottom_labels, l
     rel_ticks, abs_ticks = rel_ticks[valid], abs_ticks[valid]
 
     axesB = []
-    for j, (data, title, bottom) in enumerate(zip(maps, titles, bottom_labels)):
+    for j, (data, title) in enumerate(zip(maps, titles)):
         ax = fig.add_subplot(gsB[0, j])
         axesB.append(ax)
         im = ax.imshow(data, aspect="auto", origin="upper", cmap=cmap, vmin=0, vmax=vmax)
-        ax.set_title(title)
+        ax.set_title(title, fontsize=10.5)
         ax.set_yticks(abs_ticks)
         ax.set_yticklabels(rel_ticks if j == 0 else [])
         n_pos = data.shape[1]
         ax.set_xlim(0, n_pos)
         ax.set_xticks([0, n_pos / 2, n_pos])
         ax.set_xticklabels([-50, 0, 50])
-        if bottom:
-            ax.set_xlabel(bottom, fontsize=11, fontweight="bold", labelpad=6)
         ax.axhline(cann_original.sacOn, color="white", linestyle="--", linewidth=linewidth)
         ax.axhline(cann_original.sacOff, color="white", linestyle="--", linewidth=linewidth)
 
@@ -165,11 +163,7 @@ def plot_cann_figure(cann_original, cann_reduced, maps, titles, bottom_labels, l
     bottom_B = axesB[0].get_position().y0
     top_B = axesB[0].get_position().y1
 
-    # Shared x-axis label below the per-panel condition labels
-    renderer = fig.canvas.get_renderer()
-    lowest = min(ax.get_tightbbox(renderer).transformed(fig.transFigure.inverted()).y0
-                 for ax in axesB)
-    fig.text((left_B + right_B) / 2, lowest - 0.02, "Retinotopic position (deg)",
+    fig.text((left_B + right_B) / 2, bottom_B - 0.075, "Retinotopic position (deg)",
              ha="center", va="top")
     fig.text(left_B - 0.045, (bottom_B + top_B) / 2, "Time from saccade onset (ms)",
              ha="center", va="center", rotation=90)
@@ -203,9 +197,10 @@ if __name__ == "__main__":
 
     # Spatial range shown, matching the trained RNN
     pos_mask = (cann_original.xs >= -50) & (cann_original.xs <= 50)
-    titles = ["Input", "Actual output", "Actual output", "Actual output"]
-    bottom_labels = [None, "Original weights", "Reduced weights",
-                     "Reduced weights\nwith attention"]
+    titles = ["Input",
+              "Actual output\nOriginal weights",
+              "Actual output\nReduced weights",
+              "Actual output\nReduced weights with attention"]
 
     for out_name, reduced, reduced_att, legend in [
         ("cann_attention_composite.png", cann_reduced, cann_reduced_att, "Reduced"),
@@ -215,6 +210,6 @@ if __name__ == "__main__":
                 cann_original.snapshots[:, pos_mask],
                 reduced.snapshots[:, pos_mask],
                 reduced_att.snapshots[:, pos_mask]]
-        fig = plot_cann_figure(cann_original, reduced, maps, titles, bottom_labels, legend)
+        fig = plot_cann_figure(cann_original, reduced, maps, titles, legend)
         fig.savefig(FIGURES_ROOT / out_name, dpi=300, bbox_inches="tight")
         plt.close(fig)

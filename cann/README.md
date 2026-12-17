@@ -95,7 +95,7 @@ In this version, attention with attScope = "full" sustains the bump but overshoo
 Both attention figures share the same layout:
 
 - Panel A shows the connection profiles of the center unit: Jsym in red, Jasy in blue, original weights dashed and reduced weights solid. In the supplementary figure Jasy is not reduced, so its dashed and solid curves overlap.
-- Panel B shows activity over time (rows) and retinotopic position (columns). The first map is the visual input. The other three are each labeled "Actual output" at the top, with the network underneath: original weights, reduced weights, and reduced weights with attention.
+- Panel B shows activity over time (rows) and retinotopic position (columns). The first map is the visual input. The other three have two-line titles: "Actual output" on the first line, and the network on the second (original weights, reduced weights, or reduced weights with attention).
 - The white dashed lines mark saccade onset and offset.
 
 ### Notes
