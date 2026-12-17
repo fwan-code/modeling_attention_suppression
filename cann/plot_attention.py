@@ -104,6 +104,14 @@ def plot_cann_figure(cann_original, cann_reduced, maps, titles, legend_reduced):
     cmap = "viridis"
     linewidth = 1.3
 
+    # Font sizes, chosen so that at the manuscript's print width the text
+    # matches the printed size of the RNN Figure 4 (ticks ~6 pt, labels ~7 pt).
+    TITLE_SIZE = 17
+    LABEL_SIZE = 19
+    TICK_SIZE = 17
+    LEGEND_SIZE = 17
+    PANEL_SIZE = 27
+
     fig = plt.figure(figsize=(16, 4.5), constrained_layout=True)
     outer = fig.add_gridspec(1, 2, width_ratios=[1, 2], wspace=0.18)
 
@@ -122,13 +130,13 @@ def plot_cann_figure(cann_original, cann_reduced, maps, titles, legend_reduced):
         Line2D([0], [0], color="black", linewidth=linewidth, linestyle="--", label="Original"),
         Line2D([0], [0], color="black", linewidth=linewidth, linestyle="-", label=legend_reduced),
     ]
-    axA.legend(handles=handlesA, frameon=False, loc="upper right")
+    axA.legend(handles=handlesA, frameon=False, loc="upper right", fontsize=LEGEND_SIZE)
     axA.axhline(0, color="0.35", linewidth=1)
     axA.set_xlim(-50, 50)
     axA.set_xticks([-50, -25, 0, 25, 50])
-    axA.set_xlabel("Preferred-position difference (deg)")
-    axA.set_ylabel("Connection strength")
-    axA.text(-0.15, 1.08, "A", transform=axA.transAxes, fontsize=16, fontweight="bold", va="top")
+    axA.set_xlabel("Preferred-position difference (deg)", fontsize=LABEL_SIZE)
+    axA.set_ylabel("Connection strength", fontsize=LABEL_SIZE)
+    axA.tick_params(labelsize=TICK_SIZE)
 
     # B. Activity maps
     gsB = outer[0, 1].subgridspec(1, len(maps), wspace=0.15)
@@ -144,7 +152,8 @@ def plot_cann_figure(cann_original, cann_reduced, maps, titles, legend_reduced):
         ax = fig.add_subplot(gsB[0, j])
         axesB.append(ax)
         im = ax.imshow(data, aspect="auto", origin="upper", cmap=cmap, vmin=0, vmax=vmax)
-        ax.set_title(title, fontsize=10.5)
+        ax.set_title(title, fontsize=TITLE_SIZE)
+        ax.tick_params(labelsize=TICK_SIZE)
         ax.set_yticks(abs_ticks)
         ax.set_yticklabels(rel_ticks if j == 0 else [])
         n_pos = data.shape[1]
@@ -154,21 +163,30 @@ def plot_cann_figure(cann_original, cann_reduced, maps, titles, legend_reduced):
         ax.axhline(cann_original.sacOn, color="white", linestyle="--", linewidth=linewidth)
         ax.axhline(cann_original.sacOff, color="white", linestyle="--", linewidth=linewidth)
 
-    axesB[0].text(-0.28, 1.08, "B", transform=axesB[0].transAxes,
-                  fontsize=16, fontweight="bold", va="top")
+    axesB[0].set_ylabel("Time from saccade onset (ms)", fontsize=LABEL_SIZE)
 
+    # Colorbar and labels attached to the axes so constrained layout spaces them
+    cbar = fig.colorbar(im, ax=axesB, fraction=0.025, pad=0.02)
+    cbar.ax.tick_params(labelsize=TICK_SIZE)
+
+    # Shared x-axis label centered under the maps, below their tick labels
     fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
     left_B = axesB[0].get_position().x0
     right_B = axesB[-1].get_position().x1
-    bottom_B = axesB[0].get_position().y0
-    top_B = axesB[0].get_position().y1
+    lowest = min(ax.get_tightbbox(renderer).transformed(fig.transFigure.inverted()).y0
+                 for ax in axesB)
+    fig.text((left_B + right_B) / 2, lowest - 0.01, "Retinotopic position (deg)",
+             ha="center", va="top", fontsize=LABEL_SIZE)
 
-    fig.text((left_B + right_B) / 2, bottom_B - 0.075, "Retinotopic position (deg)",
-             ha="center", va="top")
-    fig.text(left_B - 0.045, (bottom_B + top_B) / 2, "Time from saccade onset (ms)",
-             ha="center", va="center", rotation=90)
-    cax = fig.add_axes([right_B + 0.008, bottom_B, 0.008, top_B - bottom_B])
-    fig.colorbar(im, cax=cax)
+    # Panel letters: left of each panel's y-axis label, level with the top of
+    # the highest title, so they never overlap labels or titles
+    to_fig = fig.transFigure.inverted()
+    top = max(ax.get_tightbbox(renderer).transformed(to_fig).y1 for ax in [axA] + axesB)
+    for letter, ax in [("A", axA), ("B", axesB[0])]:
+        x = ax.yaxis.label.get_window_extent(renderer).transformed(to_fig).x0
+        fig.text(x, top, letter, ha="right", va="top",
+                 fontsize=PANEL_SIZE, fontweight="bold")
 
     return fig
 
@@ -200,7 +218,7 @@ if __name__ == "__main__":
     titles = ["Input",
               "Actual output\nOriginal weights",
               "Actual output\nReduced weights",
-              "Actual output\nReduced weights with attention"]
+              "Actual output\nReduced weights\nwith attention"]
 
     for out_name, reduced, reduced_att, legend in [
         ("cann_attention_composite.png", cann_reduced, cann_reduced_att, "Reduced"),

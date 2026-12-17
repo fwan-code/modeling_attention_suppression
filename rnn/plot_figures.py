@@ -48,6 +48,18 @@ def plot_figure3(
     vmin, vmax = _activity_limits(maps, ACTIVITY_CLIM)
 
     # =========================
+    # Font sizes
+    # =========================
+    # Chosen so that, at the manuscript's print width, text matches the
+    # printed size of Figure 4 (ticks ~6 pt, labels and titles ~7 pt).
+
+    TITLE_SIZE = 16
+    LABEL_SIZE = 16
+    TICK_SIZE = 15
+    LEGEND_SIZE = 14
+    PANEL_SIZE = 22
+
+    # =========================
     # Figure layout
     # =========================
 
@@ -56,11 +68,11 @@ def plot_figure3(
     outer_gs = fig.add_gridspec(
         1, 2,
         width_ratios=[1.65, 1],
-        left=0.065,
-        right=0.96,
-        bottom=0.15,
+        left=0.075,
+        right=0.985,
+        bottom=0.19,
         top=0.88,
-        wspace=0.22
+        wspace=0.3
     )
 
     # Right: connection profiles (panel B)
@@ -70,7 +82,7 @@ def plot_figure3(
     gsB = outer_gs[0, 0].subgridspec(
         1, 5,
         width_ratios=[1, 1, 1, 1, 0.065],
-        wspace=0.22
+        wspace=0.3
     )
 
     # =========================
@@ -157,8 +169,8 @@ def plot_figure3(
     axA.legend(
         handles=condition_handles,
         frameon=False,
-        loc="upper right",
-        fontsize=10
+        loc="upper left",
+        fontsize=LEGEND_SIZE
     )
 
     axA.axhline(
@@ -171,20 +183,26 @@ def plot_figure3(
     axA.set_xticks([-50, -25, 0, 25, 50])
 
     axA.set_xlabel(
-        "Preferred-position difference (deg)"
+        "Preferred-position difference (deg)",
+        fontsize=LABEL_SIZE
     )
 
-    axA.set_ylabel("Connection strength")
+    axA.set_ylabel("Connection strength", fontsize=LABEL_SIZE)
+    axA.tick_params(labelsize=TICK_SIZE)
 
     if WEIGHT_YLIM is not None:
         axA.set_ylim(*WEIGHT_YLIM)
+    else:
+        # Headroom above the curves so the legend does not overlap them
+        y0, y1 = axA.get_ylim()
+        axA.set_ylim(y0, y1 + 0.4 * (y1 - y0))
 
     axA.set_aspect("auto")
 
     axA.text(
-        -0.15, 1.08, "B",
+        -0.2, 1.1, "B",
         transform=axA.transAxes,
-        fontsize=18,
+        fontsize=PANEL_SIZE,
         fontweight="bold",
         va="top"
     )
@@ -221,7 +239,8 @@ def plot_figure3(
             interpolation="nearest"
         )
 
-        ax.set_title(title, fontsize=13, pad=8)
+        ax.set_title(title, fontsize=TITLE_SIZE, pad=8)
+        ax.tick_params(labelsize=TICK_SIZE)
 
         # Consistent spatial and temporal limits
         ax.set_xlim(-0.5, TOT_N - 0.5)
@@ -236,7 +255,8 @@ def plot_figure3(
 
         if j == 0:
             ax.set_ylabel(
-                "Time from saccade onset (ms)"
+                "Time from saccade onset (ms)",
+                fontsize=LABEL_SIZE
             )
         else:
             ax.tick_params(
@@ -255,7 +275,7 @@ def plot_figure3(
         cax=cax
     )
 
-    cbar.ax.tick_params(labelsize=11)
+    cbar.ax.tick_params(labelsize=TICK_SIZE)
 
     # =========================
     # Shared x-axis label
@@ -268,18 +288,18 @@ def plot_figure3(
 
     fig.text(
         center_x,
-        0.035,
+        0.015,
         "Retinotopic position (deg)",
         ha="center",
         va="bottom",
-        fontsize=13
+        fontsize=LABEL_SIZE
     )
 
     # Panel A label
     axes_B[0].text(
-        -0.42, 1.08, "A",
+        -0.55, 1.1, "A",
         transform=axes_B[0].transAxes,
-        fontsize=18,
+        fontsize=PANEL_SIZE,
         fontweight="bold",
         va="top"
     )
@@ -620,11 +640,13 @@ def plot_figure5(
     # Font sizes
     # ============================================================
 
-    TITLE_SIZE = 10
-    LABEL_SIZE = 10
-    TICK_SIZE = 9
-    PANEL_SIZE = 16
-    LEGEND_SIZE = 9
+    # Chosen so that, at the manuscript's print width, text matches the
+    # printed size of Figure 4 (ticks ~6 pt, labels and titles ~7 pt).
+    TITLE_SIZE = 19
+    LABEL_SIZE = 19
+    TICK_SIZE = 17
+    PANEL_SIZE = 27
+    LEGEND_SIZE = 17
     SMALL_LABEL_SIZE = 9
     SMALL_TICK_SIZE = 8
 
@@ -640,11 +662,11 @@ def plot_figure5(
     outer = fig.add_gridspec(
         1, 2,
         width_ratios=[1.65, 1],
-        left=0.07,
-        right=0.98,
-        bottom=0.10,
-        top=0.93,
-        wspace=0.25
+        left=0.085,
+        right=0.985,
+        bottom=0.13,
+        top=0.89,
+        wspace=0.3
     )
 
     # Left side: Panel A, eight heatmaps
@@ -652,8 +674,8 @@ def plot_figure5(
         2, 5,
         width_ratios=[1, 1, 1, 1, 0.065],
         height_ratios=[1, 1],
-        wspace=0.24,
-        hspace=0.30
+        wspace=0.36,
+        hspace=0.5
     )
 
     # Right side: Panel B, connection profiles
@@ -676,18 +698,19 @@ def plot_figure5(
         to_map(out_sup_off)
     ]
 
+    # Two-line titles so they fit over the maps at the enlarged font size
     top_titles = [
         "Input",
-        "Desired output",
-        "Attention ON",
-        "Attention OFF"
+        "Desired\noutput",
+        "Attention\nON",
+        "Attention\nOFF"
     ]
 
     bottom_titles = [
         "Input",
-        "Desired output",
-        "Suppression ON",
-        "Suppression OFF"
+        "Desired\noutput",
+        "Suppression\nON",
+        "Suppression\nOFF"
     ]
 
     # Shared activity scale across all eight heatmaps
@@ -769,7 +792,7 @@ def plot_figure5(
     # Panel label A
 
     axesA[0][0].text(
-        -0.38, 1.13, "A",
+        -0.62, 1.3, "A",
         transform=axesA[0][0].transAxes,
         fontsize=PANEL_SIZE,
         fontweight="bold",
@@ -801,7 +824,7 @@ def plot_figure5(
 
     fig.text(
         (left_A + right_A) / 2,
-        bottom_A - 0.055,
+        bottom_A - 0.085,
         "Retinotopic position (deg)",
         ha="center",
         va="center",
@@ -809,7 +832,7 @@ def plot_figure5(
     )
 
     fig.text(
-        left_A - 0.045,
+        left_A - 0.06,
         (top_A + bottom_A) / 2,
         "Time from saccade onset (ms)",
         ha="center",
@@ -933,7 +956,7 @@ def plot_figure5(
         axB.set_ylim(*WEIGHT_YLIM)
 
     axB.text(
-        -0.15, 1.08, "B",
+        -0.2, 1.22, "B",
         transform=axB.transAxes,
         fontsize=PANEL_SIZE,
         fontweight="bold",
