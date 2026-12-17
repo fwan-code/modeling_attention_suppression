@@ -9,7 +9,8 @@ Continuous-time recurrent neural networks for transsaccadic spatial updating in 
 | model.py | Source module for the original training RNN and stimulus-generation classes. |
 | train.py | Training entry point; controls conditions, optimization, checkpoint and history output. |
 | evaluation.py | Inference model, checkpoint loading, stimulus selection, attention fading and analysis helpers. |
-| plot_figures.py | Manuscript RNN figure generation using historical checkpoints. |
+| plot_figures.py | Manuscript RNN figures (Figures 3–6) from historical checkpoints. |
+| suppression_analysis.py | Supplementary analysis, not in the manuscript: suppression versus baseline networks trained on persistent stimuli. |
 | half_grid_test.py | Novel-position MSE evaluation across saved training epochs. |
 | epoch_manipulations.py | Attention and suppression manipulations across training epochs. |
 | __init__.py | Python package marker. |
@@ -37,13 +38,25 @@ The table describes experimental conditions; select input pattern 0 (transient),
 
 ## Figure generation
 
+From the repository root. Checkpoints and histories are read from `RESULTS_ROOT` (default `results/`, which is included in the repository), and figures are written to `FIGURES_ROOT` (default `figures/`).
+
 ```bash
-export RESULTS_ROOT=/path/to/historical/results
 export MPLBACKEND=Agg
-python -m rnn.plot_figures --figure 2
-python -m rnn.plot_figures --figure all
+python -m rnn.plot_figures --figure all    # manuscript Figures 3–6
+python -m rnn.plot_figures --figure 3      # or 4, 5, 6
+python -m rnn.suppression_analysis         # supplementary, not in the manuscript
 python -m rnn.half_grid_test
 python -m rnn.epoch_manipulations
 ```
 
-FIGURES_ROOT defaults to figures/. Figure generation requires the original checkpoints and histories in the six `cpkt_<condition>` folders listed above, under `RESULTS_ROOT`. Figures 2–5 use epoch 880 checkpoints; Figures 4 and 6 also require MSE and suppression histories as applicable. The epoch manipulation analysis uses epochs 120, 240, 480 and 880 by default; half-grid testing discovers available checkpoints in the enabled condition folders. Historical and new history formats are supported as described above. The half-grid evaluation uses 49 novel positions and two directions: 98 unique trials in transient-only or persistent-only conditions and 196 in mixed conditions. It reports full-window and post-delay MSE.
+Figure numbers follow the manuscript. Figures 1 and 2 are not produced here: Figure 1 is the model schematic, and Figure 2 is the handwired CANN simulation (see the [CANN README](../cann/README.md)).
+
+| Output | Manuscript content | Required files under `RESULTS_ROOT` |
+| --- | --- | --- |
+| figure3.png | Attention-trained RNN with attention on and off; learned connectivity with and without attention training | cpkt_attention_trans/rnn-0880.pt, cpkt_baseline_trans/rnn-0880.pt |
+| figure4.png | Sustained versus fading attention after saccade offset | cpkt_attention_trans/rnn-0880.pt |
+| figure5.png | Full model with attention and suppression ablations; full versus baseline connectivity | cpkt_full/rnn-2880.pt, cpkt_baseline_mix/rnn-2880.pt |
+| figure6.png | Suppression parameter k and training/validation MSE, full versus baseline | cpkt_full and cpkt_baseline_mix histories: mse_history.csv, plus k_history.csv or epoch_history.npy and k_history.npy |
+| suppression_analysis.png | Supplementary: suppression versus baseline networks trained on persistent stimuli (previously Figure 4 in this script) | cpkt_suppression_pers/rnn-1880.pt and histories, cpkt_baseline_pers/rnn-1880.pt and mse_history.csv |
+
+The epoch manipulation analysis uses epochs 120, 240, 480 and 880 of cpkt_suppression_pers, cpkt_attention_trans and cpkt_full by default. Half-grid testing discovers all available checkpoints in the enabled condition folders (by default cpkt_full and cpkt_baseline_mix). Historical and new history formats are supported as described above. The half-grid evaluation uses 49 novel positions and two directions: 98 unique trials in transient-only or persistent-only conditions and 196 in mixed conditions. It reports full-window and post-delay MSE.

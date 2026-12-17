@@ -44,17 +44,17 @@ See [RNN documentation](rnn/README.md) for the condition flags, unique-trial spl
 
 ## RNN figure reproduction and evaluation
 
-Place historical checkpoints and histories in results/ or set RESULTS_ROOT to their location:
+Checkpoints and histories are read from results/ (set RESULTS_ROOT to use another location):
 
 ```bash
-export RESULTS_ROOT=/path/to/historical/results
 export MPLBACKEND=Agg
-python -m rnn.plot_figures --figure all
+python -m rnn.plot_figures --figure all    # manuscript Figures 3–6
+python -m rnn.suppression_analysis         # supplementary analysis, not in the manuscript
 python -m rnn.half_grid_test
 python -m rnn.epoch_manipulations
 ```
 
-Use --figure 2, 3, 4, 5 or 6 to select an individual figure. FIGURES_ROOT defaults to figures/. See the [RNN README](rnn/README.md) for required checkpoints and histories.
+Use --figure 3, 4, 5 or 6 to select an individual figure; numbering follows the manuscript. Figure 2 is the handwired CANN simulation. FIGURES_ROOT defaults to figures/. See the [RNN README](rnn/README.md) for the checkpoints and histories each output requires.
 
 ## Citation and license
 
