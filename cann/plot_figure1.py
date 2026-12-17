@@ -24,6 +24,9 @@ from .plot_attention import run_cann
 FIGURES_ROOT = Path(os.environ.get("FIGURES_ROOT", "figures")).expanduser().resolve()
 SCHEMATIC = Path(__file__).resolve().parent / "assets" / "figure1A_schematic.png"
 
+# Panels B and C use the plot-area shape of Figure 2A (4.66 x 3.66 in)
+BOX_ASPECT = 3.66 / 4.66
+
 # Same line style as Figure 2A (original weights: dashed)
 LINEWIDTH = 1.3
 ORIGINAL_STYLE = "--"
@@ -37,7 +40,7 @@ PANEL_SIZE = 27
 
 
 def plot_figure1(cann, save=None):
-    fig = plt.figure(figsize=(17.5, 5.6), constrained_layout=True)
+    fig = plt.figure(figsize=(17.5, 4.7), constrained_layout=True)
     gs = fig.add_gridspec(1, 3, width_ratios=[1.15, 1, 1], wspace=0.08)
 
     # A. Schematic
@@ -67,6 +70,7 @@ def plot_figure1(cann, save=None):
     axB.set_xlabel("Preferred-position difference (deg)", fontsize=LABEL_SIZE)
     axB.set_ylabel("Connection strength", fontsize=LABEL_SIZE)
     axB.tick_params(labelsize=TICK_SIZE)
+    axB.set_box_aspect(BOX_ASPECT)
 
     # C. CD time course
     axC = fig.add_subplot(gs[0, 2])
@@ -80,6 +84,7 @@ def plot_figure1(cann, save=None):
     axC.set_xlabel("Time from saccade onset (ms)", fontsize=LABEL_SIZE)
     axC.set_ylabel("CD activity", fontsize=LABEL_SIZE)
     axC.tick_params(labelsize=TICK_SIZE)
+    axC.set_box_aspect(BOX_ASPECT)
 
     # Panel letters, level with the top of panels B and C
     fig.canvas.draw()
