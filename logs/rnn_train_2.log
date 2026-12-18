@@ -1,0 +1,26 @@
+Output: /home3/fwan/modeling_attention_suppression/runs/cpkt_baseline_mix
+Device: cpu; unique train/validation: 180/20; presentations/epoch: 180
+Epoch 1: train=0.0652713, validation=0.0567712, k=0
+Epoch 41: train=0.0191949, validation=0.0189316, k=0
+Epoch 81: train=0.0127057, validation=0.0138135, k=0
+Epoch 121: train=0.0113978, validation=0.0127747, k=0
+Epoch 161: train=0.0109216, validation=0.0124071, k=0
+Epoch 201: train=0.0107017, validation=0.0122872, k=0
+Epoch 241: train=0.0105345, validation=0.0121325, k=0
+Epoch 281: train=0.0104115, validation=0.0120694, k=0
+Epoch 321: train=0.0102967, validation=0.0119999, k=0
+Epoch 361: train=0.0102259, validation=0.011932, k=0
+Epoch 401: train=0.0102225, validation=0.0119345, k=0
+Epoch 441: train=0.0101378, validation=0.0119081, k=0
+Epoch 481: train=0.0100727, validation=0.0118988, k=0
+Epoch 521: train=0.0100416, validation=0.0118532, k=0
+Epoch 561: train=0.0100274, validation=0.0118464, k=0
+Epoch 601: train=0.0100029, validation=0.0118659, k=0
+Epoch 641: train=0.00999297, validation=0.0118386, k=0
+Epoch 681: train=0.00994897, validation=0.0118291, k=0
+Epoch 721: train=0.00995304, validation=0.0118209, k=0
+Epoch 761: train=0.00994121, validation=0.0118276, k=0
+Epoch 801: train=0.0099125, validation=0.0117999, k=0
+Epoch 841: train=0.00992179, validation=0.0118224, k=0
+Epoch 881: train=0.00988094, validation=0.011833, k=0
+Epoch 900: train=0.00989178, validation=0.011835, k=0

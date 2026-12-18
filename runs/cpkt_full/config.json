@@ -1,0 +1,19 @@
+{
+  "input_pattern": 2,
+  "attention": true,
+  "suppression": true,
+  "epochs": 900,
+  "seed": 10,
+  "split_seed": 10,
+  "batch_size": 64,
+  "eval_interval": 40,
+  "output_root": "runs",
+  "device": "cpu",
+  "unique_training_trials": 180,
+  "unique_validation_trials": 20,
+  "presentations_per_epoch": 180,
+  "training_metric_start_ms": 50,
+  "validation_metric_start_ms": 0,
+  "checkpoint_epoch_index": "zero-based",
+  "history_epoch_index": "zero-based"
+}
