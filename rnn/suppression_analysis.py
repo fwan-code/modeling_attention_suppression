@@ -13,6 +13,10 @@ stimuli without suppression (cpkt_baseline_pers):
 Run from the repository root:
     MPLBACKEND=Agg python -m rnn.suppression_analysis
 
+The persistent-input models are not currently in results/. Train them with
+    python -m rnn.train --input-pattern 1 --suppression --output-root results
+    python -m rnn.train --input-pattern 1 --no-suppression --output-root results
+
 Requires, under RESULTS_ROOT (default results/):
     cpkt_suppression_pers/rnn-1880.pt, mse_history.csv, and k_history.csv
         (or epoch_history.npy and k_history.npy)

@@ -27,7 +27,7 @@ CONFIG = dict(
     split_seed=10,        # same seed gives matched held-out pairs across models
     batch_size=64,
     eval_interval=40,
-    output_root="results",
+    output_root="runs",    # results/ holds the trained models used for the manuscript
 )
 
 from .model import gaussian_bump, predicStim, RNNNet

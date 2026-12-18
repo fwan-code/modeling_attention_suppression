@@ -2,7 +2,7 @@
 
 Research code for a handwired continuous attractor neural network (CANN) and trained recurrent neural networks (RNNs), investigating the roles of attention and saccadic suppression in transsaccadic spatial updating.
 
-**Status:** Private, publication preparation. Historical figure reproduction and author review are pending.
+**Status:** Private, publication preparation. Author review is pending.
 
 ## Repository organization
 
@@ -41,7 +41,7 @@ To train the corrected unique-trial RNN:
 MPLBACKEND=Agg python -m rnn.train --input-pattern 2 --attention --suppression --epochs 900 --seed 10 --split-seed 10
 ```
 
-See [RNN documentation](rnn/README.md) for the condition flags, unique-trial splits and output paths. Newly trained models are not substitutes for historical checkpoints when reproducing reported results.
+See [RNN documentation](rnn/README.md) for the condition flags, unique-trial splits and output paths. New runs are written to runs/ by default. The trained models used for the manuscript figures are in results/; they were trained with this script on a SLURM cluster using train_all.sbatch (logs in logs/). Earlier notebook-trained checkpoints were replaced and remain available in the git history (commit 9b2c96a).
 
 ## RNN figure reproduction and evaluation
 

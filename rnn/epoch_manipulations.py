@@ -967,6 +967,10 @@ def resolve_all_checkpoints():
     for family, config in MODEL_CONFIG.items():
         if not config["enabled"]:
             continue
+        if config["paths"] is None and not Path(config["folder"]).expanduser().is_dir():
+            # e.g. the persistent-input suppression model, not currently in results/
+            print(f"Skipping {family}: folder not found ({config['folder']})")
+            continue
         resolved[family] = []
         for epoch in sorted(EPOCHS):
             checkpoint_epoch = epoch
